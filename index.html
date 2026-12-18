@@ -8,8 +8,8 @@
   <link rel="icon" type="image/png" href="logo-tomeet.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
-  <!-- SheetJS untuk Export Excel (.xlsx) Multi-Sheet -->
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <!-- SheetJS + Styling (xlsx-js-style) untuk Export Excel (.xlsx) Berwarna & Rapi -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <!-- Chart.js untuk 1 Grafik Dinamis per Barang -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Firebase Compat SDK (App & Realtime Database) -->
@@ -296,14 +296,25 @@
       </div>
     </div>
 
-    <!-- Log Pengeluaran -->
+    <!-- Log Pengeluaran & Koreksi (Tampilan Card Timeline Rapi) -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-semibold text-sm text-slate-800">Riwayat Pengeluaran &amp; Koreksi Stok Produksi</h3>
-        <button onclick="clearAllData()" class="text-xs text-rose-600 hover:underline">Reset Semua Data</button>
+      <div class="p-4 bg-slate-50/70 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+            <i data-lucide="history" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-sm text-slate-900">Riwayat Pengeluaran &amp; Koreksi Stok Produksi</h3>
+            <p class="text-[11px] text-slate-500">Catatan aktivitas masuk, keluar FEFO, koreksi &amp; sinkronisasi terbaru</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="logCountBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600">0 aktivitas</span>
+          <button onclick="clearAllData()" class="text-xs font-medium text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg transition">Reset Semua Data</button>
+        </div>
       </div>
-      <div id="logContainer" class="p-4 text-xs text-slate-600 space-y-2 max-h-48 overflow-y-auto">
-        <p class="text-slate-400 italic">Belum ada riwayat aktivitas.</p>
+      <div id="logContainer" class="p-4 space-y-2.5 max-h-80 overflow-y-auto bg-slate-50/30">
+        <p class="text-slate-400 italic text-xs">Belum ada riwayat aktivitas.</p>
       </div>
     </div>
 
@@ -340,7 +351,7 @@
           <i data-lucide="alert-triangle" class="w-4 h-4"></i>
         </div>
         <p id="ltStatWarning" class="text-2xl font-bold text-amber-700 mt-1">0</p>
-        <p class="text-xs text-slate-400 mt-0.5">Default &lt; 30 hari exp</p>
+        <p class="text-xs text-slate-400 mt-0.5">Default &lt; 90 hari (3 bln)</p>
       </div>
 
       <div class="bg-white p-4 rounded-xl border border-rose-200 shadow-sm">
@@ -394,7 +405,7 @@
 
           <div class="bg-teal-50/70 rounded-lg p-3 border border-teal-200/80 flex items-center justify-between text-xs text-teal-800">
             <span>Batas Prioritas Produk Ini:</span>
-            <span id="ltPreviewPriorityInfo" class="font-semibold">30 Hari sebelum Expired (Default)</span>
+            <span id="ltPreviewPriorityInfo" class="font-semibold">90 Hari (3 Bulan) sebelum Expired (Default)</span>
           </div>
 
           <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition flex items-center justify-center gap-2">
@@ -505,13 +516,22 @@
       </div>
     </div>
 
-    <!-- Log Pengeluaran Jangka Panjang -->
+    <!-- Log Pengeluaran & Koreksi Jangka Panjang (Tampilan Card Timeline Rapi) -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-semibold text-sm text-slate-800">Riwayat Pengeluaran &amp; Koreksi Barang Jangka Panjang</h3>
+      <div class="p-4 bg-teal-50/40 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+            <i data-lucide="history" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-sm text-slate-900">Riwayat Pengeluaran &amp; Koreksi Barang Jangka Panjang</h3>
+            <p class="text-[11px] text-slate-500">Catatan aktivitas masuk, keluar FEFO, koreksi &amp; hapus batch jangka panjang</p>
+          </div>
+        </div>
+        <span id="ltLogCountBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600">0 aktivitas</span>
       </div>
-      <div id="ltLogContainer" class="p-4 text-xs text-slate-600 space-y-2 max-h-48 overflow-y-auto">
-        <p class="text-slate-400 italic">Belum ada riwayat aktivitas barang jangka panjang.</p>
+      <div id="ltLogContainer" class="p-4 space-y-2.5 max-h-80 overflow-y-auto bg-slate-50/30">
+        <p class="text-slate-400 italic text-xs">Belum ada riwayat aktivitas barang jangka panjang.</p>
       </div>
     </div>
 
@@ -548,7 +568,7 @@
           <i data-lucide="alert-triangle" class="w-4 h-4"></i>
         </div>
         <p id="cafeStatWarning" class="text-2xl font-bold text-amber-700 mt-1">0</p>
-        <p class="text-xs text-slate-400 mt-0.5">Default &lt; 30 hari exp</p>
+        <p class="text-xs text-slate-400 mt-0.5">Default &lt; 90 hari (3 bln)</p>
       </div>
 
       <div class="bg-white p-4 rounded-xl border border-rose-200 shadow-sm">
@@ -602,7 +622,7 @@
 
           <div class="bg-teal-50/70 rounded-lg p-3 border border-teal-200/80 flex items-center justify-between text-xs text-teal-800">
             <span>Batas Prioritas Produk Ini:</span>
-            <span id="cafePreviewPriorityInfo" class="font-semibold">30 Hari sebelum Expired (Default)</span>
+            <span id="cafePreviewPriorityInfo" class="font-semibold">90 Hari (3 Bulan) sebelum Expired (Default)</span>
           </div>
 
           <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-medium py-2.5 px-4 rounded-lg text-sm transition flex items-center justify-center gap-2">
@@ -713,13 +733,22 @@
       </div>
     </div>
 
-    <!-- Log Pengeluaran Cafe -->
+    <!-- Log Pengeluaran & Koreksi Cafe (Tampilan Card Timeline Rapi) -->
     <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="font-semibold text-sm text-slate-800">Riwayat Pengeluaran &amp; Koreksi Barang Cafe</h3>
+      <div class="p-4 bg-teal-50/40 border-b border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center shrink-0">
+            <i data-lucide="history" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-semibold text-sm text-slate-900">Riwayat Pengeluaran &amp; Koreksi Barang Cafe</h3>
+            <p class="text-[11px] text-slate-500">Catatan aktivitas masuk, keluar FEFO, koreksi &amp; hapus batch cafe</p>
+          </div>
+        </div>
+        <span id="cafeLogCountBadge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white border border-slate-200 text-slate-600">0 aktivitas</span>
       </div>
-      <div id="cafeLogContainer" class="p-4 text-xs text-slate-600 space-y-2 max-h-48 overflow-y-auto">
-        <p class="text-slate-400 italic">Belum ada riwayat aktivitas barang cafe.</p>
+      <div id="cafeLogContainer" class="p-4 space-y-2.5 max-h-80 overflow-y-auto bg-slate-50/30">
+        <p class="text-slate-400 italic text-xs">Belum ada riwayat aktivitas barang cafe.</p>
       </div>
     </div>
 
@@ -1045,7 +1074,7 @@
             <div>
               <label class="block text-[11px] font-medium text-slate-600 mb-1">Masuk Prioritas (Opsional)</label>
               <div class="relative">
-                <input type="number" id="ltPriorityDays" min="1" max="365" placeholder="Default: 30" title="Jumlah hari sebelum expired untuk masuk status Prioritas (Kosongkan = 30 hari)" class="w-full rounded-lg border border-slate-300 pl-3 pr-12 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none" />
+                <input type="number" id="ltPriorityDays" min="1" max="365" placeholder="Default: 90" title="Jumlah hari sebelum expired untuk masuk status Prioritas (Kosongkan = 90 hari / 3 bulan)" class="w-full rounded-lg border border-slate-300 pl-3 pr-12 py-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 outline-none" />
                 <span class="absolute right-3 top-2 text-xs text-slate-400">Hari</span>
               </div>
             </div>
@@ -1228,7 +1257,7 @@
     };
 
     const DEFAULT_PROD_PRIORITY_DAYS = 7;
-    const DEFAULT_LT_PRIORITY_DAYS = 30;
+    const DEFAULT_LT_PRIORITY_DAYS = 90; // 3 Bulan untuk Barang Jangka Panjang & Cafe
 
     // State Management dengan LocalStorage + Firebase Realtime Database
     const STORAGE_KEYS = {
@@ -1311,7 +1340,7 @@
       return DEFAULT_PROD_PRIORITY_DAYS;
     }
 
-    // Helper mendapatkan batas hari prioritas barang jangka panjang & cafe (default 30 hari)
+    // Helper mendapatkan batas hari prioritas barang jangka panjang & cafe (default 90 hari / 3 bulan)
     function getLtPriorityThreshold(productOrId) {
       const prod = typeof productOrId === 'string'
         ? ltMasterProducts.find(p => p.id === productOrId)
@@ -1706,6 +1735,116 @@
     }
 
     // ==========================================
+    // HELPER STYLING EXCEL (.XLSX) BERWARNA & RAPI
+    // Header: Biru Muda | EXPIRED: Merah | Prioritas: Kuning | Aman: Hijau
+    // ==========================================
+    const EXCEL_THIN_BORDER = {
+      top: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      left: { style: 'thin', color: { rgb: 'CBD5E1' } },
+      right: { style: 'thin', color: { rgb: 'CBD5E1' } }
+    };
+
+    const EXCEL_HEADER_STYLE = {
+      font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: '0F172A' } },
+      fill: { patternType: 'solid', fgColor: { rgb: 'BAE6FD' } }, // Biru muda rapi
+      alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
+      border: {
+        top: { style: 'medium', color: { rgb: '38BDF8' } },
+        bottom: { style: 'medium', color: { rgb: '38BDF8' } },
+        left: { style: 'thin', color: { rgb: '7DD3FC' } },
+        right: { style: 'thin', color: { rgb: '7DD3FC' } }
+      }
+    };
+
+    function getExcelStatusStyle(statusVal) {
+      const s = String(statusVal || '').toUpperCase();
+      if (s === 'EXPIRED') {
+        return {
+          rowBg: 'FEF2F2',
+          statusBg: 'FEE2E2',
+          statusFg: 'B91C1C'
+        };
+      }
+      if (s === 'PRIORITAS') {
+        return {
+          rowBg: 'FFFBEB',
+          statusBg: 'FEF08A',
+          statusFg: '92400E'
+        };
+      }
+      if (s === 'AMAN') {
+        return {
+          rowBg: 'F0FDF4',
+          statusBg: 'BBF7D0',
+          statusFg: '15803D'
+        };
+      }
+      return {
+        rowBg: 'FFFFFF',
+        statusBg: 'F1F5F9',
+        statusFg: '475569'
+      };
+    }
+
+    function applyExcelSheetStyles(ws, rowsData, colWidths, options = {}) {
+      const { statusColIndex = -1, centerCols = [] } = options;
+      ws['!cols'] = colWidths.map(w => ({ wch: w }));
+
+      if (!ws['!ref']) return;
+      const range = XLSX.utils.decode_range(ws['!ref']);
+
+      // Atur tinggi baris agar lega dan mudah dibaca
+      ws['!rows'] = [];
+      for (let r = range.s.r; r <= range.e.r; r++) {
+        ws['!rows'].push({ hpt: r === 0 ? 26 : 20 });
+      }
+
+      // Aktifkan autofilter pada header tabel
+      if (range.e.r >= 1) {
+        ws['!autofilter'] = { ref: ws['!ref'] };
+      }
+
+      for (let R = range.s.r; R <= range.e.r; ++R) {
+        const isHeader = (R === 0);
+        const rowObj = !isHeader ? rowsData[R - 1] : null;
+        const statusText = (rowObj && rowObj['Status'] !== undefined) ? rowObj['Status'] : '';
+        const stColors = getExcelStatusStyle(statusText);
+
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+          const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+          if (!ws[cellRef]) continue;
+
+          if (isHeader) {
+            ws[cellRef].s = EXCEL_HEADER_STYLE;
+          } else {
+            const isStatusCell = (C === statusColIndex);
+            const isCenter = isStatusCell || centerCols.includes(C);
+
+            ws[cellRef].s = {
+              font: {
+                name: 'Calibri',
+                sz: 10,
+                bold: isStatusCell,
+                color: { rgb: isStatusCell ? stColors.statusFg : '1E293B' }
+              },
+              fill: {
+                patternType: 'solid',
+                fgColor: { rgb: isStatusCell ? stColors.statusBg : (statusColIndex !== -1 ? stColors.rowBg : (R % 2 === 0 ? 'F8FAFC' : 'FFFFFF')) }
+              },
+              alignment: {
+                horizontal: isCenter ? 'center' : 'left',
+                vertical: 'center',
+                wrapText: false
+              },
+              border: EXCEL_THIN_BORDER
+            };
+          }
+        }
+      }
+    }
+
+    // ==========================================
     // EXPORT EXCEL (.XLSX) & BACKUP JSON
     // ==========================================
     function getFilteredSortedBatches(onlyCurrentView = false) {
@@ -1812,11 +1951,12 @@
 
       const wb = XLSX.utils.book_new();
       const wsBatch = XLSX.utils.json_to_sheet(batchRows.length > 0 ? batchRows : [{ Info: 'Tidak ada data batch produksi pada filter ini' }]);
-      wsBatch['!cols'] = [
-        { wch: 5 }, { wch: 12 }, { wch: 28 }, { wch: 16 },
-        { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 20 },
-        { wch: 20 }, { wch: 18 }, { wch: 14 }
-      ];
+      applyExcelSheetStyles(
+        wsBatch,
+        batchRows,
+        [5, 13, 30, 18, 10, 10, 10, 21, 21, 19, 14],
+        { statusColIndex: 10, centerCols: [0, 1, 4, 5, 6, 7, 8, 9] }
+      );
       XLSX.utils.book_append_sheet(wb, wsBatch, 'Monitoring Produksi');
 
       if (!onlyCurrentView) {
@@ -1838,11 +1978,12 @@
           };
         });
         const wsLt = XLSX.utils.json_to_sheet(ltBatchRows.length > 0 ? ltBatchRows : [{ Info: 'Belum ada stok jangka panjang' }]);
-        wsLt['!cols'] = [
-          { wch: 5 }, { wch: 12 }, { wch: 28 }, { wch: 16 },
-          { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 16 },
-          { wch: 16 }, { wch: 18 }, { wch: 14 }
-        ];
+        applyExcelSheetStyles(
+          wsLt,
+          ltBatchRows,
+          [5, 13, 30, 18, 10, 10, 10, 17, 17, 19, 14],
+          { statusColIndex: 10, centerCols: [0, 1, 4, 5, 6, 7, 8, 9] }
+        );
         XLSX.utils.book_append_sheet(wb, wsLt, 'Barang Jangka Panjang');
 
         const cafeBatchRows = cafeList.map((b, idx) => {
@@ -1863,11 +2004,12 @@
           };
         });
         const wsCafe = XLSX.utils.json_to_sheet(cafeBatchRows.length > 0 ? cafeBatchRows : [{ Info: 'Belum ada stok barang cafe' }]);
-        wsCafe['!cols'] = [
-          { wch: 5 }, { wch: 12 }, { wch: 28 }, { wch: 16 },
-          { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 16 },
-          { wch: 16 }, { wch: 18 }, { wch: 14 }
-        ];
+        applyExcelSheetStyles(
+          wsCafe,
+          cafeBatchRows,
+          [5, 13, 30, 18, 10, 10, 10, 17, 17, 19, 14],
+          { statusColIndex: 10, centerCols: [0, 1, 4, 5, 6, 7, 8, 9] }
+        );
         XLSX.utils.book_append_sheet(wb, wsCafe, 'Barang Cafe');
 
         const masterRows = masterProducts.map((p, idx) => ({
@@ -1882,10 +2024,12 @@
           'Stok Layak (Non-Exp)': getAvailableStock(p.id, true)
         }));
         const wsMaster = XLSX.utils.json_to_sheet(masterRows.length > 0 ? masterRows : [{ Info: 'Belum ada master produk produksi' }]);
-        wsMaster['!cols'] = [
-          { wch: 5 }, { wch: 12 }, { wch: 28 }, { wch: 16 },
-          { wch: 10 }, { wch: 18 }, { wch: 22 }, { wch: 16 }, { wch: 20 }
-        ];
+        applyExcelSheetStyles(
+          wsMaster,
+          masterRows,
+          [5, 13, 30, 18, 10, 19, 22, 16, 21],
+          { centerCols: [0, 1, 4, 5, 6, 7, 8] }
+        );
         XLSX.utils.book_append_sheet(wb, wsMaster, 'Master Produksi');
 
         const ltMasterRows = ltMasterProducts.map((p, idx) => ({
@@ -1899,17 +2043,19 @@
           'Stok Barang Cafe': getCafeAvailableStock(p.id, false)
         }));
         const wsLtMaster = XLSX.utils.json_to_sheet(ltMasterRows.length > 0 ? ltMasterRows : [{ Info: 'Belum ada master jangka panjang' }]);
-        wsLtMaster['!cols'] = [
-          { wch: 5 }, { wch: 12 }, { wch: 28 }, { wch: 16 },
-          { wch: 10 }, { wch: 22 }, { wch: 18 }, { wch: 18 }
-        ];
+        applyExcelSheetStyles(
+          wsLtMaster,
+          ltMasterRows,
+          [5, 13, 30, 18, 10, 22, 19, 18],
+          { centerCols: [0, 1, 4, 5, 6, 7] }
+        );
         XLSX.utils.book_append_sheet(wb, wsLtMaster, 'Master Jangka Panjang');
       }
 
       const dateStr = new Date().toISOString().slice(0, 10);
       const suffix = onlyCurrentView ? 'tabel-produksi' : 'lengkap';
       XLSX.writeFile(wb, `TO-MEET-MONITORING-${suffix}-${dateStr}.xlsx`);
-      showToast(`File Excel (.xlsx) ${onlyCurrentView ? 'sesuai filter tabel' : 'laporan lengkap'} berhasil diunduh.`);
+      showToast(`File Excel (.xlsx) rapi & berwarna berhasil diunduh.`);
     }
 
     function exportLongTermExcel() {
@@ -1935,11 +2081,12 @@
 
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(rows.length > 0 ? rows : [{ Info: 'Tidak ada data pada filter ini' }]);
-      ws['!cols'] = [
-        { wch: 5 }, { wch: 12 }, { wch: 28 }, { wch: 16 },
-        { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 16 },
-        { wch: 16 }, { wch: 18 }, { wch: 14 }
-      ];
+      applyExcelSheetStyles(
+        ws,
+        rows,
+        [5, 13, 30, 18, 10, 10, 10, 17, 17, 19, 14],
+        { statusColIndex: 10, centerCols: [0, 1, 4, 5, 6, 7, 8, 9] }
+      );
       XLSX.utils.book_append_sheet(wb, ws, 'Barang Jangka Panjang');
       XLSX.writeFile(wb, `TO-MEET-JANGKA-PANJANG-${new Date().toISOString().slice(0, 10)}.xlsx`);
       showToast('Tabel Barang Jangka Panjang berhasil di-export ke Excel.');
@@ -1968,11 +2115,12 @@
 
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(rows.length > 0 ? rows : [{ Info: 'Tidak ada data pada filter ini' }]);
-      ws['!cols'] = [
-        { wch: 5 }, { wch: 12 }, { wch: 28 }, { wch: 16 },
-        { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 16 },
-        { wch: 16 }, { wch: 18 }, { wch: 14 }
-      ];
+      applyExcelSheetStyles(
+        ws,
+        rows,
+        [5, 13, 30, 18, 10, 10, 10, 17, 17, 19, 14],
+        { statusColIndex: 10, centerCols: [0, 1, 4, 5, 6, 7, 8, 9] }
+      );
       XLSX.utils.book_append_sheet(wb, ws, 'Barang Cafe');
       XLSX.writeFile(wb, `TO-MEET-CAFE-${new Date().toISOString().slice(0, 10)}.xlsx`);
       showToast('Tabel Barang Cafe berhasil di-export ke Excel.');
@@ -1997,7 +2145,12 @@
 
       const wb = XLSX.utils.book_new();
       const ws = XLSX.utils.json_to_sheet(rows.length > 0 ? rows : [{ Info: 'Tidak ada mutasi' }]);
-      ws['!cols'] = [{ wch: 5 }, { wch: 20 }, { wch: 18 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 40 }];
+      applyExcelSheetStyles(
+        ws,
+        rows,
+        [5, 21, 19, 13, 11, 11, 10, 42],
+        { centerCols: [0, 1, 2, 3, 4, 5, 6] }
+      );
       XLSX.utils.book_append_sheet(wb, ws, 'Kartu Stok');
       const safeName = (prod ? prod.nama : 'produk').replace(/[^a-zA-Z0-9]/g, '-');
       XLSX.writeFile(wb, `Kartu-Stok-${safeName}-${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -2379,7 +2532,7 @@
         const prioDays = getLtPriorityThreshold(p);
         const prioBadge = p.priorityDays
           ? `<span class="text-amber-700 font-medium">Prioritas: &lt; ${prioDays} Hr (Custom)</span>`
-          : `<span class="text-teal-700 font-medium">Prioritas: &lt; ${prioDays} Hr (Default)</span>`;
+          : `<span class="text-teal-700 font-medium">Prioritas: &lt; ${prioDays} Hr / 3 Bln (Default)</span>`;
 
         return `
           <div class="p-3 flex items-center justify-between gap-2 text-sm bg-white hover:bg-slate-50">
@@ -2680,12 +2833,12 @@
       const productId = document.getElementById('ltInSelectId').value;
       const infoEl = document.getElementById('ltPreviewPriorityInfo');
       if (!productId) {
-        infoEl.textContent = '30 Hari sebelum Expired (Default)';
+        infoEl.textContent = '90 Hari (3 Bulan) sebelum Expired (Default)';
         return;
       }
       const prod = ltMasterProducts.find(p => p.id === productId);
       const days = getLtPriorityThreshold(prod);
-      const tag = (prod && prod.priorityDays) ? 'Settingan Produk' : 'Default';
+      const tag = (prod && prod.priorityDays) ? 'Settingan Produk' : 'Default 3 Bulan';
       infoEl.textContent = `${days} Hari sebelum Expired (${tag})`;
     }
 
@@ -2928,12 +3081,12 @@
       const productId = document.getElementById('cafeInSelectId').value;
       const infoEl = document.getElementById('cafePreviewPriorityInfo');
       if (!productId) {
-        infoEl.textContent = '30 Hari sebelum Expired (Default)';
+        infoEl.textContent = '90 Hari (3 Bulan) sebelum Expired (Default)';
         return;
       }
       const prod = ltMasterProducts.find(p => p.id === productId);
       const days = getLtPriorityThreshold(prod);
-      const tag = (prod && prod.priorityDays) ? 'Settingan Produk' : 'Default';
+      const tag = (prod && prod.priorityDays) ? 'Settingan Produk' : 'Default 3 Bulan';
       infoEl.textContent = `${days} Hari sebelum Expired (${tag})`;
     }
 
@@ -3787,47 +3940,112 @@
       selectSearchProduct('mov', productId);
     }
 
-    function renderLogs() {
-      const container = document.getElementById('logContainer');
-      if (logs.length === 0) {
-        container.innerHTML = `<p class="text-slate-400 italic">Belum ada riwayat aktivitas.</p>`;
+    // ==========================================
+    // RENDER RIWAYAT & KOREKSI (MODERN CARD TIMELINE)
+    // ==========================================
+    function getLogVisualMeta(rawText) {
+      const plain = String(rawText || '').toLowerCase();
+      if (plain.includes('hapus')) {
+        return {
+          label: 'Hapus',
+          icon: 'trash-2',
+          iconWrap: 'bg-rose-100 text-rose-600',
+          badge: 'bg-rose-100 text-rose-700 border-rose-200',
+          borderAccent: 'border-l-rose-500'
+        };
+      }
+      if (plain.includes('koreksi')) {
+        return {
+          label: 'Koreksi',
+          icon: 'pencil',
+          iconWrap: 'bg-amber-100 text-amber-700',
+          badge: 'bg-amber-100 text-amber-800 border-amber-200',
+          borderAccent: 'border-l-amber-500'
+        };
+      }
+      if (plain.includes('masuk')) {
+        return {
+          label: 'Masuk',
+          icon: 'arrow-down-left',
+          iconWrap: 'bg-emerald-100 text-emerald-700',
+          badge: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+          borderAccent: 'border-l-emerald-500'
+        };
+      }
+      if (plain.includes('sinkronisasi') || plain.includes('update masa simpan')) {
+        return {
+          label: 'Sinkron',
+          icon: 'refresh-cw',
+          iconWrap: 'bg-sky-100 text-sky-700',
+          badge: 'bg-sky-100 text-sky-700 border-sky-200',
+          borderAccent: 'border-l-sky-500'
+        };
+      }
+      return {
+        label: 'Keluar',
+        icon: 'arrow-up-right',
+        iconWrap: 'bg-indigo-100 text-indigo-700',
+        badge: 'bg-indigo-100 text-indigo-700 border-indigo-200',
+        borderAccent: 'border-l-indigo-500'
+      };
+    }
+
+    function renderPrettyLogs(containerId, badgeId, logItems, emptyText) {
+      const container = document.getElementById(containerId);
+      const badgeEl = document.getElementById(badgeId);
+      if (badgeEl) badgeEl.textContent = `${logItems.length} aktivitas`;
+      if (!container) return;
+
+      if (logItems.length === 0) {
+        container.innerHTML = `
+          <div class="py-8 text-center">
+            <div class="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-2">
+              <i data-lucide="inbox" class="w-5 h-5"></i>
+            </div>
+            <p class="text-xs text-slate-400 italic">${emptyText}</p>
+          </div>
+        `;
+        lucide.createIcons();
         return;
       }
-      container.innerHTML = logs.map(l => `
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 last:border-0">
-          <span>${l.text}</span>
-          <span class="text-[11px] text-slate-400 shrink-0">${formatDateTime(l.time)}</span>
-        </div>
-      `).join('');
+
+      container.innerHTML = logItems.map(l => {
+        const meta = getLogVisualMeta(l.text);
+        return `
+          <div class="bg-white border border-slate-200 border-l-4 ${meta.borderAccent} rounded-xl p-3 shadow-xs hover:shadow-sm transition flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <div class="w-7 h-7 rounded-lg ${meta.iconWrap} flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
+              </div>
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
+                  <span class="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide border ${meta.badge}">
+                    ${meta.label}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-700 leading-relaxed break-words">${l.text}</p>
+              </div>
+            </div>
+            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 text-[10px] font-medium text-slate-500 whitespace-nowrap shrink-0">
+              <i data-lucide="clock" class="w-3 h-3"></i>
+              ${formatDateTime(l.time)}
+            </span>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function renderLogs() {
+      renderPrettyLogs('logContainer', 'logCountBadge', logs, 'Belum ada riwayat aktivitas produksi.');
     }
 
     function renderLtLogs() {
-      const container = document.getElementById('ltLogContainer');
-      if (ltLogs.length === 0) {
-        container.innerHTML = `<p class="text-slate-400 italic">Belum ada riwayat aktivitas barang jangka panjang.</p>`;
-        return;
-      }
-      container.innerHTML = ltLogs.map(l => `
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 last:border-0">
-          <span>${l.text}</span>
-          <span class="text-[11px] text-slate-400 shrink-0">${formatDateTime(l.time)}</span>
-        </div>
-      `).join('');
+      renderPrettyLogs('ltLogContainer', 'ltLogCountBadge', ltLogs, 'Belum ada riwayat aktivitas barang jangka panjang.');
     }
 
     function renderCafeLogs() {
-      const container = document.getElementById('cafeLogContainer');
-      if (!container) return;
-      if (cafeLogs.length === 0) {
-        container.innerHTML = `<p class="text-slate-400 italic">Belum ada riwayat aktivitas barang cafe.</p>`;
-        return;
-      }
-      container.innerHTML = cafeLogs.map(l => `
-        <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-100 last:border-0">
-          <span>${l.text}</span>
-          <span class="text-[11px] text-slate-400 shrink-0">${formatDateTime(l.time)}</span>
-        </div>
-      `).join('');
+      renderPrettyLogs('cafeLogContainer', 'cafeLogCountBadge', cafeLogs, 'Belum ada riwayat aktivitas barang cafe.');
     }
 
     function setDefaultProdTime() {
