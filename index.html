@@ -271,6 +271,11 @@
             <i data-lucide="sheet" class="w-3.5 h-3.5"></i>
             <span>Export Tabel Ini</span>
           </button>
+
+          <button onclick="exportWipSummaryExcel()" title="Export Ringkasan WIP (Ice Cream, Ice Bear, Nugget Katsu)" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200 rounded-lg transition">
+            <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+            <span>Export WIP</span>
+          </button>
         </div>
       </div>
 
@@ -2124,6 +2129,115 @@
       XLSX.utils.book_append_sheet(wb, ws, 'Barang Cafe');
       XLSX.writeFile(wb, `TO-MEET-CAFE-${new Date().toISOString().slice(0, 10)}.xlsx`);
       showToast('Tabel Barang Cafe berhasil di-export ke Excel.');
+    }
+
+    // ==========================================
+    // EXPORT RINGKASAN WIP (ICE CREAM, ICE BEAR, NUGGET KATSU)
+    // 1 File Excel, 1 Sheet: NO | WIP | TGL... | TOTAL
+    // ==========================================
+    function exportWipSummaryExcel() {
+      if (typeof XLSX === 'undefined') {
+        showToast('Library Excel gagal dimuat. Periksa koneksi internet.', 'error');
+        return;
+      }
+
+      const productMap = {};
+      masterProducts.forEach(p => { productMap[p.id] = p; });
+
+      const wipKeywords = ['ice cream', 'ice bear', 'nugget', 'katsu'];
+      const wipBatches = batches.filter(b => {
+        if (b.qtySisa <= 0) return false;
+        const prod = productMap[b.productId];
+        if (!prod) return false;
+        const cat = (prod.kategori || '').toLowerCase();
+        const name = (prod.nama || '').toLowerCase();
+        return cat.includes('wip') || wipKeywords.some(kw => name.includes(kw));
+      });
+
+      if (wipBatches.length === 0) {
+        showToast('Tidak ada stok aktif kategori WIP / Ice Cream / Ice Bear / Nugget Katsu.', 'warning');
+        return;
+      }
+
+      const dateSet = new Set();
+      wipBatches.forEach(b => {
+        dateSet.add(new Date(b.prodTime).toISOString().slice(0, 10));
+      });
+      const sortedDateKeys = Array.from(dateSet).sort();
+
+      const formatShortDate = (yyyyMmDd) => {
+        const [y, m, d] = yyyyMmDd.split('-').map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+      };
+
+      const grouped = {};
+      wipBatches.forEach(b => {
+        const prod = productMap[b.productId];
+        if (!grouped[b.productId]) {
+          grouped[b.productId] = { nama: prod.nama, dates: {}, total: 0 };
+        }
+        const dKey = new Date(b.prodTime).toISOString().slice(0, 10);
+        grouped[b.productId].dates[dKey] = (grouped[b.productId].dates[dKey] || 0) + b.qtySisa;
+        grouped[b.productId].total += b.qtySisa;
+      });
+
+      const sortedItems = Object.values(grouped).sort((a, b) => a.nama.localeCompare(b.nama));
+      const headerRow = ['NO', 'WIP', ...sortedDateKeys.map(formatShortDate), 'TOTAL'];
+      const aoaData = [headerRow];
+
+      sortedItems.forEach((item, idx) => {
+        const row = [idx + 1, item.nama];
+        sortedDateKeys.forEach(dKey => row.push(item.dates[dKey] ? item.dates[dKey] : ''));
+        row.push(item.total);
+        aoaData.push(row);
+      });
+
+      const grandTotalRow = ['', 'GRAND TOTAL'];
+      let overallTotal = 0;
+      sortedDateKeys.forEach(dKey => {
+        const colSum = sortedItems.reduce((sum, item) => sum + (item.dates[dKey] || 0), 0);
+        grandTotalRow.push(colSum > 0 ? colSum : '');
+        overallTotal += colSum;
+      });
+      grandTotalRow.push(overallTotal);
+      aoaData.push(grandTotalRow);
+
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(aoaData);
+      ws['!cols'] = [{ wch: 6 }, { wch: 28 }, ...sortedDateKeys.map(() => ({ wch: 11 })), { wch: 12 }];
+      ws['!rows'] = aoaData.map((_, r) => ({ hpt: r === 0 ? 26 : 20 }));
+
+      const range = XLSX.utils.decode_range(ws['!ref']);
+      for (let R = range.s.r; R <= range.e.r; ++R) {
+        const isHeader = (R === 0);
+        const isTotalRow = (R === range.e.r);
+        for (let C = range.s.c; C <= range.e.c; ++C) {
+          const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+          if (!ws[cellRef]) ws[cellRef] = { t: 's', v: '' };
+          if (isHeader) {
+            ws[cellRef].s = EXCEL_HEADER_STYLE;
+          } else if (isTotalRow) {
+            ws[cellRef].s = {
+              font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '0F172A' } },
+              fill: { patternType: 'solid', fgColor: { rgb: 'E2E8F0' } },
+              alignment: { horizontal: C === 1 ? 'left' : 'center', vertical: 'center' },
+              border: EXCEL_THIN_BORDER
+            };
+          } else {
+            const isTotalCol = (C === range.e.c);
+            ws[cellRef].s = {
+              font: { name: 'Calibri', sz: 10, bold: isTotalCol, color: { rgb: '1E293B' } },
+              fill: { patternType: 'solid', fgColor: { rgb: isTotalCol ? 'F0F9FF' : (R % 2 === 0 ? 'F8FAFC' : 'FFFFFF') } },
+              alignment: { horizontal: C === 1 ? 'left' : 'center', vertical: 'center' },
+              border: EXCEL_THIN_BORDER
+            };
+          }
+        }
+      }
+
+      XLSX.utils.book_append_sheet(wb, ws, 'Ringkasan WIP');
+      XLSX.writeFile(wb, `RINGKASAN-WIP-${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast('Ringkasan WIP berhasil di-export ke Excel!');
     }
 
     function exportMovementExcel() {
